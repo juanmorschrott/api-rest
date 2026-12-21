@@ -8,17 +8,16 @@ export default function ListHotel() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    const loadHotels = async () => {
+      try {
+        const data = await hotelService.getHotels();
+        setHotels(data);
+      } catch (error) {
+        console.error('Error fetching hotels:', error);
+      }
+    };
     loadHotels();
   }, []);
-
-  const loadHotels = async () => {
-    try {
-      const data = await hotelService.getHotels();
-      setHotels(data);
-    } catch (error) {
-      console.error('Error fetching hotels:', error);
-    }
-  };
 
   const deleteHotel = async (hotel: Hotel) => {
     try {
