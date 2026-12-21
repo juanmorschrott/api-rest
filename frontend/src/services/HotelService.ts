@@ -1,11 +1,14 @@
 import axios from 'axios';
 import type { Hotel } from '../models/Hotel';
+import type { Page } from '../models/Page';
 
 const API_URL = 'http://localhost:8080/api/v1/hotels';
 
 export const hotelService = {
-  getHotels: async (): Promise<Hotel[]> => {
-    const response = await axios.get(API_URL);
+  getHotels: async (
+    params: { name?: string; page?: number; size?: number } = {}
+  ): Promise<Page<Hotel>> => {
+    const response = await axios.get(API_URL, { params });
     return response.data;
   },
 

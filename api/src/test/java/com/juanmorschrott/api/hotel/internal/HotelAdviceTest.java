@@ -15,4 +15,12 @@ public class HotelAdviceTest {
         assertEquals(404, problemDetail.getStatus());
         assertEquals("Could not find Hotel: 1", problemDetail.getDetail());
     }
+
+    @Test
+    void givenConstraintViolation_thenReturns400ProblemDetail() {
+        ProblemDetail problemDetail = new HotelAdvice()
+                .constraintViolation(new jakarta.validation.ConstraintViolationException("size: must be <= 100", java.util.Set.of()));
+        assertEquals(400, problemDetail.getStatus());
+        assertEquals("size: must be <= 100", problemDetail.getDetail());
+    }
 }

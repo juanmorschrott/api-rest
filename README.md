@@ -109,6 +109,10 @@ BASE-URL: http://localhost:8080/api/v1/hotels (via Gateway)
 | UPDATE    | PUT    | `/api/v1/hotels/{id}`| 200 OK                           |
 | DELETE    | DELETE | `/api/v1/hotels/{id}`| 204 No Content                   |
 
+`GET /api/v1/hotels` is paginated and returns `{content, totalElements, totalPages, page, size}`.
+Optional query params: `page` (0-based, default 0), `size` (default 20, max 100) and `name` (case-insensitive "contains").
+Invalid `page`/`size` return `400` as Problem Details.
+
 API Documentation: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
 
 ### Prometheus
