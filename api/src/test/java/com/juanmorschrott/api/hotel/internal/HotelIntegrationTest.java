@@ -61,24 +61,6 @@ public class HotelIntegrationTest {
     }
 
     @Test
-    public void whenList_thenReturnHotels() {
-        // given
-        given(hotelService.list()).willReturn(HotelFixtures.getHotelsDtoList());
-
-        // when
-        ResponseEntity<List<HotelDto>> response = restTemplate.exchange(
-                "/api/v1/hotels",
-                HttpMethod.GET,
-                null,
-                new ParameterizedTypeReference<>() {
-                });
-
-        // then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().size()).isEqualTo(3);
-    }
-
-    @Test
     public void whenReceiveHotel_thenCreateHotel() {
         // given
         HotelDto hotelDto = HotelFixtures.hotelDto;

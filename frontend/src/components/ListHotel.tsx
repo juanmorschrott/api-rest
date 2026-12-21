@@ -5,24 +5,40 @@ import { hotelService } from '../services/HotelService';
 
 export default function ListHotel() {
   const [hotels, setHotels] = useState<Hotel[]>([]);
+  const [search, setSearch] = useState('');
+  const [name, setName] = useState('');
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [reload, setReload] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const loadHotels = async () => {
-      try {
-        const data = await hotelService.getHotels();
-        setHotels(data);
-      } catch (error) {
-        console.error('Error fetching hotels:', error);
-      }
+    const timer = setTimeout(() => {
+      setName(search);
+      setPage(0);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    let cancelled = false;
+    hotelService
+      .getHotels({ name: name || undefined, page, size: 20 })
+      .then(data => {
+        if (cancelled) return;
+        setHotels(data.content);
+        setTotalPages(data.totalPages);
+      })
+      .catch(error => console.error('Error fetching hotels:', error));
+    return () => {
+      cancelled = true;
     };
-    loadHotels();
-  }, []);
+  }, [name, page, reload]);
 
   const deleteHotel = async (hotel: Hotel) => {
     try {
       await hotelService.deleteHotel(hotel.hotelId);
-      setHotels(hotels.filter(h => h.hotelId !== hotel.hotelId));
+      setReload(r => r + 1);
     } catch (error) {
       console.error('Error deleting hotel:', error);
     }
@@ -46,6 +62,13 @@ export default function ListHotel() {
       <hr />
       <button className="btn btn-primary" onClick={addHotel}>Add Hotel</button>
       <hr />
+      <input
+        type="search"
+        className="form-control mb-3"
+        placeholder="Search by name"
+        value={search}
+        onChange={e => setSearch(e.target.value)}
+      />
       <div className="table-responsive">
         <table className="table table-striped align-middle">
           <thead>
@@ -75,6 +98,11 @@ export default function ListHotel() {
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="d-flex align-items-center gap-3">
+        <button className="btn btn-outline-secondary" disabled={page <= 0} onClick={() => setPage(page - 1)}>Previous</button>
+        <span>Page {page + 1} of {Math.max(totalPages, 1)}</span>
+        <button className="btn btn-outline-secondary" disabled={page + 1 >= totalPages} onClick={() => setPage(page + 1)}>Next</button>
       </div>
     </div>
   );

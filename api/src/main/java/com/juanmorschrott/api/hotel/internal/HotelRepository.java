@@ -2,6 +2,8 @@ package com.juanmorschrott.api.hotel.internal;
 
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -11,5 +13,7 @@ public interface HotelRepository extends JpaRepository<Hotel, Long> {
     Optional<Hotel> findById(Long id);
 
     Optional<Hotel> findByName(String name);
+
+    Page<Hotel> findByNameContainingIgnoreCase(String name, Pageable pageable);
 
 }
