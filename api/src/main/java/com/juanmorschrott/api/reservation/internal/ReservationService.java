@@ -1,5 +1,6 @@
 package com.juanmorschrott.api.reservation.internal;
 
+import com.juanmorschrott.api.reservation.ReservationCancelledEvent;
 import com.juanmorschrott.api.reservation.ReservationCreatedEvent;
 import java.time.LocalDate;
 import java.util.List;
@@ -89,6 +90,9 @@ public class ReservationService {
         reservationRepository.save(reservation);
 
         log.info("Reservation {} cancelled", id);
+
+        events.publishEvent(new ReservationCancelledEvent(
+                reservation.getReservationId(), reservation.getHotelId(), reservation.getGuestId()));
     }
 
     @Transactional(readOnly = true)
