@@ -1,6 +1,7 @@
 package com.juanmorschrott.api.reservation.internal;
 
 
+import com.juanmorschrott.api.reservation.ReservationCancelledEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,6 +19,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -168,6 +170,17 @@ public class ReservationServiceTest {
         assertThat(reservation.getStatus()).isEqualTo(Status.CANCELLED);
         verify(inventoryRepository, times(3)).releaseRoom(eq(1L), eq(1L), any(LocalDate.class));
         verify(reservationRepository).save(reservation);
+        verify(events, times(1)).publishEvent(new ReservationCancelledEvent(1L, 1L, 1L));
+    }
+
+    @Test
+    public void whenCancelMissingReservation_thenThrowsAndPublishesNothing() {
+        when(reservationRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> reservationService.cancel(999L))
+                .isInstanceOf(ReservationNotFoundException.class);
+
+        verifyNoInteractions(events);
     }
 
     @Test
@@ -190,6 +203,7 @@ public class ReservationServiceTest {
         // then — no inventory operations, no save
         verify(inventoryRepository, never()).releaseRoom(anyLong(), anyLong(), any(LocalDate.class));
         verify(reservationRepository, never()).save(any(Reservation.class));
+        verify(events, never()).publishEvent(any(Object.class));
     }
 
     @Test
