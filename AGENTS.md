@@ -9,7 +9,7 @@ A Spring Cloud microservice training system (hotels and reservations) with a Rea
 Prerequisites (per README):
 - JDK >= 25
 - Maven >= 3.9.11
-- Node >= 18.20.8
+- Node 20.19+ or 22.12+
 - Docker and docker-compose
 
 ## 2. Services

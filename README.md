@@ -44,7 +44,7 @@ graph TD
 
  - Java openjdk version >=25
  - Maven >=3.9.11
- - Node >= 18.20.8
+ - Node 20.19+ or 22.12+
  - Docker & docker-compose
 
 ## Run the project
