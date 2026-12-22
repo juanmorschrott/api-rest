@@ -6,6 +6,7 @@ import static org.mockito.BDDMockito.given;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.event.EventListener;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -21,8 +25,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.event.ApplicationEvents;
-import org.springframework.test.context.event.RecordApplicationEvents;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -33,7 +35,6 @@ import com.juanmorschrott.api.reservation.ReservationCancelledEvent;
  * Cancels a reservation against a real database: no services or repositories are mocked.
  */
 @Testcontainers
-@RecordApplicationEvents
 @AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class ReservationIntegrationTest {
@@ -62,10 +63,29 @@ public class ReservationIntegrationTest {
     private RoomTypeInventoryRepository inventoryRepository;
 
     @Autowired
-    private ApplicationEvents events;
+    private CapturedEvents events;
+
+    // Requests run on server threads, so @RecordApplicationEvents (test-thread bound) cannot see them
+    @TestConfiguration
+    static class CaptureConfig {
+        @Bean
+        CapturedEvents capturedEvents() {
+            return new CapturedEvents();
+        }
+    }
+
+    static class CapturedEvents {
+        private final List<ReservationCancelledEvent> cancelled = new CopyOnWriteArrayList<>();
+
+        @EventListener
+        void on(ReservationCancelledEvent event) {
+            cancelled.add(event);
+        }
+    }
 
     @BeforeEach
     void authenticate() {
+        events.cancelled.clear();
         Jwt jwt = Jwt.withTokenValue("test-token")
                 .header("alg", "none")
                 .subject("test-user")
@@ -126,6 +146,6 @@ public class ReservationIntegrationTest {
     }
 
     private List<ReservationCancelledEvent> cancelledEvents() {
-        return events.stream(ReservationCancelledEvent.class).toList();
+        return List.copyOf(events.cancelled);
     }
 }
